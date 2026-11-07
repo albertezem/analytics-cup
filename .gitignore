@@ -1,0 +1,14 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# SkillCorner data: never committed (competition rules); fetch with `python -m analytics_cup.data`
+data/
+figures/
