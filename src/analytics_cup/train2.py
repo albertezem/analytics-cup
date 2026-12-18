@@ -22,7 +22,7 @@ class TrainConfig:
     seed: int = 1337
     out_dir: str = 'checkpoints/run4'
     resume: bool = True
-    init_from: str = 'checkpoints/run3e/best.pt'
+    init_from: str = 'weights/footyvec_run3e.pt'
     no_mask_frac: float = 0.25
     weight_decay: float = 0.1
     grad_clip: float = 1.0

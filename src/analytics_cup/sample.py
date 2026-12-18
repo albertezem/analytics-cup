@@ -1,18 +1,14 @@
 import torch
+from pathlib import Path
 from analytics_cup.model import ModelConfig, Baller2Vec, FootyVec
 from analytics_cup.data import displacement_tables
 
-# settings
-ckpt_path = '/Users/albertezem/Developer/analytics-cup/checkpoints/best.pt'
-out_path = '/Users/albertezem/Developer/analytics-cup/output/output.txt'
-lora_path = None 
-max_new_tokens = 230
-seed = 1337
+ROOT = Path(__file__).resolve().parents[2]
 device = 'mps' if torch.backends.mps.is_available() else 'cpu'
 
 models = {
-    'baller2vec': (Baller2Vec, 'checkpoints/best.pt'),
-    'footyvec': (FootyVec, 'checkpoints/run3b/best.pt'),
+    'footyvec': (FootyVec, ROOT / 'weights' / 'footyvec_run3e.pt'),
+    'baller2vec': (Baller2Vec, ROOT / 'checkpoints' / 'best.pt'),
 }
 # ------------
 
