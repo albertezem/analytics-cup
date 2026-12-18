@@ -99,6 +99,82 @@ def download_all(skip_tracking: bool = False) -> None:
     print(f"{len(ids)} matches in {RAW_DIR} ({total / 1e9:.2f} GB)")
 
 
+# --- model-ready data (written by model.ipynb) ---
+
+PROCESSED_DIR = DATA_DIR / "processed"
+
+
+def load_vocab() -> dict:
+    with open(PROCESSED_DIR / "vocab.json") as f:
+        vocab = json.load(f)
+    vocab["pid2idx"] = {int(k): v for k, v in vocab["pid2idx"].items()}  # JSON keys come back as str
+    return vocab
+
+
+def displacement_tables(vocab: dict, device=None) -> dict:
+    """Class index -> displacement in metres, one table per head, built from vocab['bins'].
+
+    player: [n*n, 2] (dx, dy); ball: [n*n, 2] (dx, dy); ball_z: [n] (dz).
+    Decode a tensor of classes c with table[c].
+    """
+    import torch
+
+    def offsets(b):  # bin index 0..n-1 -> metres, centre bin = 0
+        return (torch.arange(b["n"], device=device) - b["n"] // 2) * b["width"]
+
+    def xy_table(b):
+        c = torch.arange(b["n"] ** 2, device=device)
+        o = offsets(b)
+        return torch.stack([o[c // b["n"]], o[c % b["n"]]], dim=-1)  # class = x_bin * n + y_bin
+
+    bins = vocab["bins"]
+    return {"player": xy_table(bins["player"]), "ball": xy_table(bins["ball"]), "ball_z": offsets(bins["ball_z"])}
+
+
+def load_stage():
+    import pandas as pd
+    return pd.read_parquet(PROCESSED_DIR / "stage.parquet")
+
+
+def get_split(df, vocab: dict, config):
+    """Turn one split of stage.parquet into frame-indexed tensors.
+
+    Relies on df being sorted by match, frame, slot with exactly K rows per frame.
+    """
+    import torch
+
+    K = config.K
+
+    def col(name, dtype):
+        return torch.tensor(df[name].to_numpy(), dtype=dtype).view(-1, K)
+
+    X = torch.tensor(df[vocab["feats"]].to_numpy(), dtype=torch.float32).view(-1, K, config.n_feats)
+    y = torch.tensor(df[["y_xy", "y_z"]].to_numpy(), dtype=torch.long).view(-1, K, 2)
+
+    frames_left = col("frames_left", torch.int64)[:, 0]
+    starts = torch.nonzero(frames_left >= config.T).squeeze(1)  # windows that stay inside one segment
+
+    return {
+        "X": X,
+        "y": y,
+        "player": col("pidx", torch.long),
+        "team": col("team_idx", torch.long),
+        "role": col("role_idx", torch.long),
+        "starts": starts,
+    }
+
+
+def get_batch(mconfig, tconfig, data: dict):
+    """Sample tconfig.B windows of mconfig.T frames: every tensor becomes [B, T, ...]."""
+    import torch
+
+    starts = data["starts"]
+    b = starts[torch.randint(len(starts), (tconfig.B,), device=starts.device)]
+    bx = b[:, None] + torch.arange(mconfig.T, device=starts.device)  # [B, T] frame indices
+
+    return {k: data[k][bx] for k in ("X", "y", "player", "team", "role")}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skip-tracking", action="store_true", help="skip the ~1.8 GB of tracking files")

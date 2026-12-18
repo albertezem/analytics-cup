@@ -1,0 +1,13 @@
+1,300,819 parameters
+step 0 (0.0 it/s, 0.1 min): train 20.768 (nfp 18.43: ball 7.86, z 3.70, player 6.87 | mpp 2.34) | val 20.879 (nfp 18.43: ball 7.86, z 3.71, player 6.87 | mpp 2.45)
+step 5000 (7.2 it/s, 11.5 min): train 11.431 (nfp 11.10: ball 5.09, z 0.90, player 5.11 | mpp 0.33) | val 12.756 (nfp 11.30: ball 5.15, z 1.04, player 5.11 | mpp 1.46)
+step 10000 (7.3 it/s, 22.9 min): train 10.287 (nfp 10.01: ball 4.29, z 0.91, player 4.80 | mpp 0.28) | val 11.595 (nfp 10.35: ball 4.35, z 1.05, player 4.95 | mpp 1.24)
+step 15000 (7.3 it/s, 34.3 min): train 9.808 (nfp 9.56: ball 4.07, z 0.82, player 4.67 | mpp 0.25) | val 11.282 (nfp 10.14: ball 4.21, z 1.05, player 4.88 | mpp 1.14)
+step 20000 (7.3 it/s, 45.7 min): train 9.601 (nfp 9.37: ball 3.92, z 0.84, player 4.61 | mpp 0.23) | val 10.805 (nfp 9.82: ball 4.06, z 1.00, player 4.76 | mpp 0.98)
+step 25000 (7.3 it/s, 57.2 min): train 9.505 (nfp 9.29: ball 3.92, z 0.81, player 4.56 | mpp 0.22) | val 10.708 (nfp 9.85: ball 4.10, z 0.94, player 4.81 | mpp 0.85)
+step 30000 (7.3 it/s, 68.6 min): train 9.277 (nfp 9.06: ball 3.76, z 0.82, player 4.47 | mpp 0.22) | val 10.438 (nfp 9.63: ball 3.98, z 1.00, player 4.64 | mpp 0.81)
+step 35000 (7.3 it/s, 80.0 min): train 9.225 (nfp 9.01: ball 3.71, z 0.79, player 4.51 | mpp 0.21) | val 10.327 (nfp 9.61: ball 3.94, z 0.93, player 4.75 | mpp 0.71)
+step 40000 (7.3 it/s, 91.4 min): train 9.155 (nfp 8.95: ball 3.82, z 0.79, player 4.34 | mpp 0.21) | val 9.970 (nfp 9.30: ball 3.91, z 0.91, player 4.48 | mpp 0.67)
+step 45000 (7.3 it/s, 102.9 min): train 10.094 (nfp 9.87: ball 4.40, z 0.90, player 4.57 | mpp 0.23) | val 10.859 (nfp 10.25: ball 4.48, z 1.04, player 4.73 | mpp 0.61)
+step 50000 (7.3 it/s, 114.3 min): train 11.375 (nfp 11.16: ball 5.00, z 0.95, player 5.21 | mpp 0.21) | val 11.921 (nfp 11.33: ball 4.98, z 1.10, player 5.25 | mpp 0.59)
+step 55000 (7.3 it/s, 125.8 min): train 11.036 (nfp 10.83: ball 4.76, z 0.88, player 5.18 | mpp 0.21) | val 11.732 (nfp 11.18: ball 4.88, z 1.10, player 5.20 | mpp 0.55)

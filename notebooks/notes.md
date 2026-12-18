@@ -31,4 +31,33 @@ Median minutes of minutes per player is 95, a bit over a game
 3. What do the aggregate stats look like?
 - for one, we already know there is leakage if used as is.
 
+## Model Architecture
 
+F = input feature vector
+C = embedding size
+B = batch size
+K = player count
+T = timesteps
+
+F_P = player ID, x, y, direction = 4
+F_B = x, y
+
+1. MLP
+
+Input: A table of KT x F
+
+Layer 1: F x 128 + ReLU
+Layer 2: 128 x 256 + ReLU
+Layer 3: 256 x C
+
+Output: KT x C
+
+2. Transformer
+
+We want, say 1-5M parameters
+
+
+
+Input to transformer should be B × TK × C
+
+Output: B x T x K x O (121 for players, ~7k for ball)

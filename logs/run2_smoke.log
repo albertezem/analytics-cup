@@ -1,0 +1,6 @@
+1,309,011 parameters
+step 0 (0.0 it/s, 0.1 min): train 20.336 (nfp 18.42: ball 7.87, z 3.69, player 6.87 | mpp 1.91) | val 20.466 (nfp 18.43: ball 7.87, z 3.69, player 6.87 | mpp 2.04)
+step 1000 (7.8 it/s, 2.1 min): train 12.952 (nfp 12.54: ball 5.96, z 1.09, player 5.49 | mpp 0.41) | val 13.940 (nfp 12.74: ball 5.98, z 1.21, player 5.55 | mpp 1.20)
+step 2000 (7.9 it/s, 4.2 min): train 11.647 (nfp 11.33: ball 4.99, z 0.93, player 5.42 | mpp 0.31) | val 12.691 (nfp 11.62: ball 5.05, z 1.08, player 5.50 | mpp 1.07)
+step 3000 (7.9 it/s, 6.3 min): train 11.098 (nfp 10.82: ball 4.68, z 0.98, player 5.16 | mpp 0.28) | val 11.984 (nfp 10.93: ball 4.59, z 1.06, player 5.27 | mpp 1.06)
+step 4000 (8.0 it/s, 8.4 min): train 11.170 (nfp 10.89: ball 4.88, z 0.93, player 5.08 | mpp 0.28) | val 11.870 (nfp 10.90: ball 4.66, z 1.04, player 5.20 | mpp 0.97)
