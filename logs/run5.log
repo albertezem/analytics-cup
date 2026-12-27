@@ -74,3 +74,8 @@ step 6000 (78.2 min): train 6.692 (nfp 4.61: ball 2.62, z 0.69, player 1.31 | mp
   iter 6400: loss 6.367, grad_norm 54.39, lr 2.04e-04
   iter 6500: loss 6.881, grad_norm 24.80, lr 2.01e-04
   iter 6600: loss 5.973, grad_norm 25.41, lr 1.98e-04
+  iter 6700: loss 7.074, grad_norm 38.98, lr 1.95e-04
+  iter 6800: loss 6.345, grad_norm 30.14, lr 1.93e-04
+  iter 6900: loss 6.480, grad_norm 35.12, lr 1.90e-04
+step 7000 (93.5 min): train 6.245 (nfp 4.32: ball 2.47, z 0.64, player 1.20 | mpp 1.93) | val 10.295 (nfp 5.34: ball 2.57, z 0.83, player 1.94 | mpp 4.95)
+  iter 7000: loss 7.308, grad_norm 24.21, lr 1.87e-04
