@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 device = 'mps' if torch.backends.mps.is_available() else 'cpu'
 
 models = {
-    'footydex': (FootyDex, ROOT / 'checkpoints' / 'run6' / 'best.pt'),
+    'footydex': (FootyDex, ROOT / 'checkpoints' / 'run7' / 'best.pt'),
     'footyvec': (FootyVec, ROOT / 'weights' / 'footyvec_run3e.pt'),
     'baller2vec': (Baller2Vec, ROOT / 'checkpoints' / 'best.pt'),
 }

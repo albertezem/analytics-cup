@@ -2,7 +2,7 @@
 
     uv run python -m analytics_cup.train3
 
-Stopping and running it again continues from checkpoints/run6/last.pt.
+Stopping and running it again continues from checkpoints/run7/last.pt.
 """
 
 import math
@@ -27,14 +27,14 @@ class TrainConfig:
     min_lr: float = 3e-5
     warmup_iters: int = 500
     start_iter: int = 0
-    max_iters: int = 15000
-    eval_interval: int = 1000
+    max_iters: int = 100000
+    eval_interval: int = 2500     # also how often step<N>.pt is kept
     eval_iters: int = 20
     save_interval: int = 250      # how often last.pt is written
     log_interval: int = 100
     device: str = pick_device()
     seed: int = 1337
-    out_dir: str = 'checkpoints/run6'
+    out_dir: str = 'checkpoints/run7'
     resume: bool = True
     hide_frac: float = 0.5        # share of windows with all 22 player IDs hidden
     swap_frac: float = 0.5        # share of training windows with home and away swapped
