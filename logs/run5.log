@@ -1,0 +1,8 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+1,300,139 parameters on cpu
+step 0 (0.4 min): train 24.474 (nfp 18.44: ball 7.87, z 3.71, player 6.86 | mpp 6.03) | val 24.672 (nfp 18.44: ball 7.87, z 3.72, player 6.86 | mpp 6.23)
+  iter 0: loss 24.324, grad_norm 22.80, lr 6.00e-07
+  iter 100: loss 22.040, grad_norm 7.84, lr 6.06e-05
+  iter 200: loss 18.863, grad_norm 4.83, lr 1.21e-04
+  iter 300: loss 17.145, grad_norm 4.21, lr 1.81e-04
+  iter 400: loss 16.662, grad_norm 3.54, lr 2.41e-04
