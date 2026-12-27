@@ -42,3 +42,4 @@ step 3000 (42.5 min): train 8.715 (nfp 5.98: ball 3.12, z 0.93, player 1.93 | mp
   iter 3500: loss 8.318, grad_norm 35.22, lr 2.72e-04
   iter 3600: loss 8.063, grad_norm 42.43, lr 2.71e-04
   iter 3700: loss 8.318, grad_norm 23.66, lr 2.69e-04
+  iter 3800: loss 8.044, grad_norm 44.65, lr 2.67e-04
