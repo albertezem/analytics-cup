@@ -14,3 +14,31 @@ step 0 (0.4 min): train 24.474 (nfp 18.44: ball 7.87, z 3.71, player 6.86 | mpp 
 step 1000 (15.3 min): train 14.270 (nfp 10.60: ball 4.81, z 1.27, player 4.53 | mpp 3.67) | val 15.319 (nfp 10.69: ball 4.75, z 1.22, player 4.72 | mpp 4.63)
   iter 1000: loss 14.154, grad_norm 12.40, lr 2.99e-04
   iter 1100: loss 13.433, grad_norm 30.45, lr 2.99e-04
+  iter 1200: loss 13.294, grad_norm 16.70, lr 2.98e-04
+  iter 1300: loss 12.260, grad_norm 21.30, lr 2.98e-04
+  iter 1400: loss 11.635, grad_norm 21.88, lr 2.97e-04
+  iter 1500: loss 12.295, grad_norm 14.50, lr 2.97e-04
+  iter 1600: loss 11.063, grad_norm 24.92, lr 2.96e-04
+  iter 1700: loss 11.172, grad_norm 24.05, lr 2.95e-04
+  iter 1800: loss 10.885, grad_norm 21.02, lr 2.95e-04
+  iter 1900: loss 11.064, grad_norm 17.75, lr 2.94e-04
+step 2000 (29.9 min): train 10.020 (nfp 6.90: ball 3.36, z 1.08, player 2.46 | mpp 3.12) | val 12.279 (nfp 7.72: ball 3.41, z 1.22, player 3.08 | mpp 4.56)
+  iter 2000: loss 9.948, grad_norm 13.77, lr 2.93e-04
+  iter 2100: loss 10.382, grad_norm 21.93, lr 2.92e-04
+  iter 2200: loss 10.275, grad_norm 37.82, lr 2.91e-04
+  iter 2300: loss 9.718, grad_norm 14.18, lr 2.90e-04
+  iter 2400: loss 9.259, grad_norm 23.38, lr 2.89e-04
+  iter 2500: loss 9.090, grad_norm 31.36, lr 2.88e-04
+  iter 2600: loss 9.601, grad_norm 39.20, lr 2.86e-04
+  iter 2700: loss 9.055, grad_norm 17.35, lr 2.85e-04
+  iter 2800: loss 9.711, grad_norm 19.08, lr 2.84e-04
+  iter 2900: loss 9.319, grad_norm 30.50, lr 2.82e-04
+step 3000 (42.5 min): train 8.715 (nfp 5.98: ball 3.12, z 0.93, player 1.93 | mpp 2.74) | val 11.424 (nfp 6.86: ball 3.05, z 1.07, player 2.74 | mpp 4.56)
+  iter 3000: loss 8.911, grad_norm 24.70, lr 2.81e-04
+  iter 3100: loss 8.377, grad_norm 29.75, lr 2.79e-04
+  iter 3200: loss 9.229, grad_norm 48.12, lr 2.78e-04
+  iter 3300: loss 8.429, grad_norm 18.30, lr 2.76e-04
+  iter 3400: loss 8.766, grad_norm 22.40, lr 2.74e-04
+  iter 3500: loss 8.318, grad_norm 35.22, lr 2.72e-04
+  iter 3600: loss 8.063, grad_norm 42.43, lr 2.71e-04
+  iter 3700: loss 8.318, grad_norm 23.66, lr 2.69e-04
