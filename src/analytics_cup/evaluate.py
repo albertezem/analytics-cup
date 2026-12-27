@@ -106,11 +106,13 @@ def player_guessing(model, val, df, vocab, device, n_windows=2048):
     val_df = df[df['split'] == 'val']
     groups = position_groups(val_df, vocab)
     match_ids = val_df['match_id'].drop_duplicates().tolist()
+    val_rows = val_df[val_df['team_idx'] != 0].drop_duplicates(['match_id', 'pidx'])
+    team_of = {(m, p): t for m, p, t in zip(val_rows['match_id'], val_rows['pidx'], val_rows['team_idx'])}
     n_matches = df[(df['split'] == 'train') & (df['team_idx'] != 0)].groupby('pidx')['match_id'].nunique()
 
     league = torch.arange(2, len(avg))                                 # 0 = unknown, 1 = ball
     starts = val['starts'][torch.randperm(len(val['starts']))[:n_windows]]
-    rows = {k: [] for k in ('pid', 'model', 'base', 'model_group', 'base_group', 'n_group', 'n', 'model_league', 'base_league')}
+    rows = {k: [] for k in ('pid', 'model', 'base', 'model_group', 'base_group', 'n_group', 'model_team', 'base_team', 'n_team', 'n', 'model_league', 'base_league')}
 
     for i in range(0, len(starts), 64):
         b = starts[i:i+64]
@@ -135,15 +137,22 @@ def player_guessing(model, val, df, vocab, device, n_windows=2048):
         same_group = torch.tensor([[[g is not None and g == row[p - 2] for g in row] for p in ps]
                                    for row, ps in zip(group_of, pid.clamp(min=2).tolist())])
 
+        # the same, but only the player's own team. Fairer to the baseline, which can't tell the teams apart
+        teams = torch.tensor([[team_of.get((match_ids[m], p), 0) for p in league.tolist()] for m in match.tolist()])
+        own_team = teams[:, None] == w['team'][:, -1, 1:, None]                           # [B, 22, league]
+
         picks = in_match[:, None].expand(-1, 22, -1)[fair]
         same_group = same_group[fair] & picks
+        own_team = own_team[fair] & picks
         target = pid[fair] - 2
         rows['pid'].append(pid[fair])
         rows['n'].append(picks.sum(1))
         rows['n_group'].append(same_group.sum(1))
+        rows['n_team'].append(own_team.sum(1))
         for name, scores in (('model', model_scores[fair]), ('base', base_scores[fair])):
             rows[name].append(true_rank(scores.masked_fill(~picks, float('-inf')), target))
             rows[f'{name}_group'].append(true_rank(scores.masked_fill(~same_group, float('-inf')), target))
+            rows[f'{name}_team'].append(true_rank(scores.masked_fill(~own_team, float('-inf')), target))
             rows[f'{name}_league'].append(true_rank(scores, target))
 
     r = {k: torch.cat(v) for k, v in rows.items()}
@@ -155,6 +164,7 @@ def player_guessing(model, val, df, vocab, device, n_windows=2048):
     print(f"\nplayer guessing: {len(r['pid']):,} hidden players, {r['pid'].unique().numel()} different ones")
     print('                                chance  avg position  model')
     print(f"  everyone in the match         {chance(r['n'])}  {top1(r['base'])}        {top1(r['model'])}")
+    print(f"  own team only                 {chance(r['n_team'])}  {top1(r['base_team'])}        {top1(r['model_team'])}")
     print(f"  same position group           {chance(r['n_group'][real_choice])}  {top1(r['base_group'][real_choice])}        {top1(r['model_group'][real_choice])}")
     for name, m in (('1 training match ', ~many), ('2+ training matches', many)):
         if m.any():

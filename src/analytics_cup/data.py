@@ -236,6 +236,36 @@ def get_batch(mconfig, tconfig, data: dict):
     return batch
 
 
+def swap_sides(batch, config, swap_frac):
+    """Turn a share of the windows around: home becomes away, and the pitch rotates 180 degrees.
+
+    It is still a realistic match, but home/away no longer says who a player is.
+    batch must include each agent's last step (X has 9 numbers).
+    """
+    import torch
+
+    X, y, team, player = batch["X"], batch["y"], batch["team"], batch["player"]
+    swap = torch.rand(len(X), device=X.device) < swap_frac                # [B], whole windows
+
+    # slots: ball, 11 home, 11 away -> ball, 11 away, 11 home
+    order = [0] + list(range(12, 23)) + list(range(1, 12))
+
+    X2 = X[:, :, order].clone()
+    X2[..., [0, 1, 5, 6]] *= -1                                           # x, y, dx, dy point the other way
+    team2 = team[:, :, order]
+    team2 = torch.where(team2 == 0, team2, 3 - team2)                     # home 1 <-> away 2
+
+    # targets: class = x_bin * n + y_bin, so turning the move around counts from the other end
+    n_classes = torch.full((X.shape[2],), config.n_xy_player, device=X.device)
+    n_classes[0] = config.n_xy_ball
+    y2 = y[:, :, order].clone()
+    y2[..., 0] = torch.where(y2[..., 0] >= 0, n_classes - 1 - y2[..., 0], y2[..., 0])   # -100 stays
+
+    pick = lambda new, old: torch.where(swap.view(-1, *[1] * (old.dim() - 1)), new, old)
+    return {**batch, "X": pick(X2, X), "y": pick(y2, y), "team": pick(team2, team),
+            "player": pick(player[:, :, order], player)}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skip-tracking", action="store_true", help="skip the ~1.8 GB of tracking files")

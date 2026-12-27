@@ -2,7 +2,7 @@
 
     uv run python -m analytics_cup.train3
 
-Stopping and running it again continues from checkpoints/run5/last.pt.
+Stopping and running it again continues from checkpoints/run6/last.pt.
 """
 
 import math
@@ -11,7 +11,7 @@ import torch
 from dataclasses import dataclass
 from pathlib import Path
 from analytics_cup.model import FootyDex, ModelConfig
-from analytics_cup.data import get_batch, get_split, load_stage, load_vocab
+from analytics_cup.data import get_batch, get_split, load_stage, load_vocab, swap_sides
 from analytics_cup.train2 import fmt, get_lr, make_optimizer, save_checkpoint
 
 #-----------
@@ -34,9 +34,10 @@ class TrainConfig:
     log_interval: int = 100
     device: str = pick_device()
     seed: int = 1337
-    out_dir: str = 'checkpoints/run5'
+    out_dir: str = 'checkpoints/run6'
     resume: bool = True
     hide_frac: float = 0.5        # share of windows with all 22 player IDs hidden
+    swap_frac: float = 0.5        # share of training windows with home and away swapped
     weight_decay: float = 0.1
     grad_clip: float = 1.0
 #-----------
@@ -141,7 +142,8 @@ if __name__ == '__main__':
         for group in optimizer.param_groups:
             group['lr'] = lr
 
-        loss, grad_norm = train_step(model, optimizer, get_batch(mconfig, tconfig, splits['train']), tconfig)
+        batch = swap_sides(get_batch(mconfig, tconfig, splits['train']), mconfig, tconfig.swap_frac)
+        loss, grad_norm = train_step(model, optimizer, batch, tconfig)
 
         if not math.isfinite(loss):
             raise SystemExit(f'loss is {loss} at step {step}: stopping. last.pt is from before this.')
