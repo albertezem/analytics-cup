@@ -43,3 +43,15 @@ step 3000 (42.5 min): train 8.715 (nfp 5.98: ball 3.12, z 0.93, player 1.93 | mp
   iter 3600: loss 8.063, grad_norm 42.43, lr 2.71e-04
   iter 3700: loss 8.318, grad_norm 23.66, lr 2.69e-04
   iter 3800: loss 8.044, grad_norm 44.65, lr 2.67e-04
+  iter 3900: loss 8.362, grad_norm 48.03, lr 2.65e-04
+step 4000 (54.9 min): train 7.635 (nfp 5.17: ball 2.85, z 0.72, player 1.59 | mpp 2.47) | val 10.711 (nfp 6.24: ball 2.90, z 0.89, player 2.45 | mpp 4.47)
+  iter 4000: loss 8.122, grad_norm 26.77, lr 2.63e-04
+  iter 4100: loss 8.175, grad_norm 54.86, lr 2.61e-04
+  iter 4200: loss 7.935, grad_norm 30.50, lr 2.59e-04
+  iter 4300: loss 7.082, grad_norm 23.90, lr 2.57e-04
+  iter 4400: loss 7.876, grad_norm 28.23, lr 2.55e-04
+  iter 4500: loss 7.779, grad_norm 48.28, lr 2.52e-04
+  iter 4600: loss 7.445, grad_norm 26.75, lr 2.50e-04
+  iter 4700: loss 7.422, grad_norm 33.21, lr 2.48e-04
+  iter 4800: loss 7.370, grad_norm 26.05, lr 2.46e-04
+  iter 4900: loss 7.501, grad_norm 30.57, lr 2.43e-04
