@@ -1,0 +1,171 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+1,300,139 parameters on cpu
+step 0 (0.4 min): train 24.474 (nfp 18.44: ball 7.87, z 3.71, player 6.86 | mpp 6.03) | val 24.672 (nfp 18.44: ball 7.87, z 3.72, player 6.86 | mpp 6.23)
+  iter 0: loss 24.429, grad_norm 20.29, lr 6.00e-07
+  iter 100: loss 22.070, grad_norm 8.30, lr 6.06e-05
+  iter 200: loss 18.805, grad_norm 3.96, lr 1.21e-04
+  iter 300: loss 17.113, grad_norm 3.55, lr 1.81e-04
+  iter 400: loss 17.140, grad_norm 2.27, lr 2.41e-04
+  iter 500: loss 17.526, grad_norm 7.63, lr 3.00e-04
+  iter 600: loss 16.398, grad_norm 5.96, lr 3.00e-04
+  iter 700: loss 16.050, grad_norm 5.49, lr 3.00e-04
+  iter 800: loss 14.478, grad_norm 19.17, lr 3.00e-04
+  iter 900: loss 15.154, grad_norm 6.53, lr 2.99e-04
+step 1000 (14.0 min): train 14.142 (nfp 10.21: ball 4.81, z 1.08, player 4.32 | mpp 3.93) | val 14.489 (nfp 10.38: ball 4.75, z 1.25, player 4.39 | mpp 4.11)
+  iter 1000: loss 14.074, grad_norm 19.87, lr 2.99e-04
+  iter 1100: loss 14.395, grad_norm 10.55, lr 2.99e-04
+  iter 1200: loss 14.034, grad_norm 14.72, lr 2.98e-04
+  iter 1300: loss 12.978, grad_norm 14.80, lr 2.98e-04
+  iter 1400: loss 12.487, grad_norm 12.86, lr 2.97e-04
+  iter 1500: loss 12.429, grad_norm 27.16, lr 2.97e-04
+  iter 1600: loss 12.039, grad_norm 17.85, lr 2.96e-04
+  iter 1700: loss 12.022, grad_norm 20.96, lr 2.95e-04
+  iter 1800: loss 11.792, grad_norm 15.34, lr 2.95e-04
+  iter 1900: loss 11.201, grad_norm 17.75, lr 2.94e-04
+step 2000 (25.9 min): train 10.805 (nfp 7.25: ball 3.74, z 0.91, player 2.60 | mpp 3.56) | val 11.010 (nfp 7.34: ball 3.65, z 1.01, player 2.69 | mpp 3.67)
+  iter 2000: loss 11.070, grad_norm 23.08, lr 2.93e-04
+  iter 2100: loss 10.510, grad_norm 22.70, lr 2.92e-04
+  iter 2200: loss 10.510, grad_norm 24.51, lr 2.91e-04
+  iter 2300: loss 9.846, grad_norm 16.47, lr 2.90e-04
+  iter 2400: loss 10.231, grad_norm 34.13, lr 2.89e-04
+  iter 2500: loss 10.467, grad_norm 35.90, lr 2.88e-04
+  iter 2600: loss 9.768, grad_norm 21.28, lr 2.86e-04
+  iter 2700: loss 9.794, grad_norm 23.22, lr 2.85e-04
+  iter 2800: loss 9.475, grad_norm 59.38, lr 2.84e-04
+  iter 2900: loss 9.384, grad_norm 28.27, lr 2.82e-04
+step 3000 (39.2 min): train 9.174 (nfp 5.84: ball 3.21, z 0.71, player 1.92 | mpp 3.33) | val 9.405 (nfp 5.96: ball 3.13, z 0.93, player 1.90 | mpp 3.44)
+  iter 3000: loss 9.371, grad_norm 23.66, lr 2.81e-04
+  iter 3100: loss 9.718, grad_norm 19.78, lr 2.79e-04
+  iter 3200: loss 9.392, grad_norm 22.72, lr 2.78e-04
+  iter 3300: loss 8.774, grad_norm 28.79, lr 2.76e-04
+  iter 3400: loss 8.642, grad_norm 43.29, lr 2.74e-04
+  iter 3500: loss 8.450, grad_norm 65.36, lr 2.72e-04
+  iter 3600: loss 8.834, grad_norm 20.22, lr 2.71e-04
+  iter 3700: loss 8.741, grad_norm 27.58, lr 2.69e-04
+  iter 3800: loss 8.582, grad_norm 30.56, lr 2.67e-04
+  iter 3900: loss 8.209, grad_norm 26.85, lr 2.65e-04
+step 4000 (52.9 min): train 8.322 (nfp 5.18: ball 2.88, z 0.70, player 1.60 | mpp 3.14) | val 8.695 (nfp 5.42: ball 2.84, z 0.80, player 1.78 | mpp 3.28)
+  iter 4000: loss 8.448, grad_norm 37.41, lr 2.63e-04
+  iter 4100: loss 8.252, grad_norm 31.74, lr 2.61e-04
+  iter 4200: loss 8.503, grad_norm 36.42, lr 2.59e-04
+  iter 4300: loss 8.366, grad_norm 30.98, lr 2.57e-04
+  iter 4400: loss 8.526, grad_norm 34.81, lr 2.55e-04
+  iter 4500: loss 8.577, grad_norm 32.82, lr 2.52e-04
+  iter 4600: loss 7.737, grad_norm 36.41, lr 2.50e-04
+  iter 4700: loss 7.923, grad_norm 28.10, lr 2.48e-04
+  iter 4800: loss 7.689, grad_norm 36.20, lr 2.46e-04
+  iter 4900: loss 8.084, grad_norm 21.10, lr 2.43e-04
+step 5000 (66.9 min): train 7.867 (nfp 4.83: ball 2.67, z 0.71, player 1.44 | mpp 3.04) | val 8.212 (nfp 5.06: ball 2.66, z 0.78, player 1.62 | mpp 3.15)
+  iter 5000: loss 7.411, grad_norm 35.46, lr 2.41e-04
+  iter 5100: loss 7.839, grad_norm 26.38, lr 2.38e-04
+  iter 5200: loss 7.484, grad_norm 28.61, lr 2.36e-04
+  iter 5300: loss 7.325, grad_norm 30.63, lr 2.33e-04
+  iter 5400: loss 8.370, grad_norm 26.98, lr 2.31e-04
+  iter 5500: loss 7.885, grad_norm 20.24, lr 2.28e-04
+  iter 5600: loss 7.841, grad_norm 17.90, lr 2.26e-04
+  iter 5700: loss 7.800, grad_norm 23.05, lr 2.23e-04
+  iter 5800: loss 7.383, grad_norm 33.62, lr 2.20e-04
+  iter 5900: loss 7.717, grad_norm 37.71, lr 2.18e-04
+step 6000 (81.2 min): train 7.498 (nfp 4.53: ball 2.60, z 0.66, player 1.28 | mpp 2.96) | val 7.758 (nfp 4.66: ball 2.57, z 0.76, player 1.34 | mpp 3.10)
+  iter 6000: loss 7.283, grad_norm 38.34, lr 2.15e-04
+  iter 6100: loss 7.639, grad_norm 25.10, lr 2.12e-04
+  iter 6200: loss 8.044, grad_norm 26.25, lr 2.09e-04
+  iter 6300: loss 7.326, grad_norm 16.26, lr 2.07e-04
+  iter 6400: loss 6.974, grad_norm 26.27, lr 2.04e-04
+  iter 6500: loss 7.536, grad_norm 76.35, lr 2.01e-04
+  iter 6600: loss 7.284, grad_norm 44.88, lr 1.98e-04
+  iter 6700: loss 7.524, grad_norm 34.24, lr 1.95e-04
+  iter 6800: loss 7.615, grad_norm 25.26, lr 1.93e-04
+  iter 6900: loss 7.111, grad_norm 33.07, lr 1.90e-04
+step 7000 (95.0 min): train 7.253 (nfp 4.38: ball 2.50, z 0.63, player 1.25 | mpp 2.87) | val 7.437 (nfp 4.43: ball 2.47, z 0.66, player 1.31 | mpp 3.01)
+  iter 7000: loss 7.736, grad_norm 26.76, lr 1.87e-04
+  iter 7100: loss 7.337, grad_norm 44.49, lr 1.84e-04
+  iter 7200: loss 7.360, grad_norm 34.12, lr 1.81e-04
+  iter 7300: loss 7.721, grad_norm 33.66, lr 1.78e-04
+  iter 7400: loss 7.092, grad_norm 39.62, lr 1.75e-04
+  iter 7500: loss 7.015, grad_norm 20.08, lr 1.72e-04
+  iter 7600: loss 7.304, grad_norm 30.02, lr 1.69e-04
+  iter 7700: loss 7.014, grad_norm 27.83, lr 1.66e-04
+  iter 7800: loss 7.297, grad_norm 39.99, lr 1.64e-04
+  iter 7900: loss 7.144, grad_norm 26.77, lr 1.61e-04
+step 8000 (109.4 min): train 7.071 (nfp 4.23: ball 2.41, z 0.67, player 1.15 | mpp 2.84) | val 7.404 (nfp 4.43: ball 2.44, z 0.75, player 1.24 | mpp 2.98)
+  iter 8000: loss 7.086, grad_norm 22.05, lr 1.58e-04
+  iter 8100: loss 7.693, grad_norm 17.37, lr 1.55e-04
+  iter 8200: loss 7.180, grad_norm 21.34, lr 1.52e-04
+  iter 8300: loss 7.074, grad_norm 23.83, lr 1.49e-04
+  iter 8400: loss 7.347, grad_norm 32.10, lr 1.46e-04
+  iter 8500: loss 7.135, grad_norm 23.66, lr 1.43e-04
+  iter 8600: loss 6.891, grad_norm 28.77, lr 1.40e-04
+  iter 8700: loss 7.008, grad_norm 19.31, lr 1.37e-04
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+resuming from step 8750, best val 7.404
+1,300,139 parameters on cpu
+  iter 8800: loss 7.243, grad_norm 21.01, lr 1.35e-04
+  iter 8900: loss 7.033, grad_norm 16.76, lr 1.32e-04
+step 9000 (3.7 min): train 6.891 (nfp 4.07: ball 2.34, z 0.62, player 1.11 | mpp 2.82) | val 7.104 (nfp 4.14: ball 2.29, z 0.67, player 1.18 | mpp 2.96)
+  iter 9000: loss 7.265, grad_norm 23.03, lr 1.29e-04
+  iter 9100: loss 7.204, grad_norm 16.33, lr 1.26e-04
+  iter 9200: loss 6.915, grad_norm 14.20, lr 1.23e-04
+  iter 9300: loss 7.029, grad_norm 23.49, lr 1.21e-04
+  iter 9400: loss 6.728, grad_norm 26.01, lr 1.18e-04
+  iter 9500: loss 7.627, grad_norm 32.91, lr 1.15e-04
+  iter 9600: loss 6.969, grad_norm 18.82, lr 1.12e-04
+  iter 9700: loss 6.656, grad_norm 43.18, lr 1.10e-04
+  iter 9800: loss 6.587, grad_norm 38.30, lr 1.07e-04
+  iter 9900: loss 6.952, grad_norm 25.86, lr 1.04e-04
+step 10000 (15.3 min): train 6.612 (nfp 3.85: ball 2.23, z 0.54, player 1.08 | mpp 2.77) | val 7.051 (nfp 4.10: ball 2.26, z 0.69, player 1.15 | mpp 2.95)
+  iter 10000: loss 7.218, grad_norm 24.35, lr 1.02e-04
+  iter 10100: loss 6.872, grad_norm 19.50, lr 9.92e-05
+  iter 10200: loss 6.917, grad_norm 22.68, lr 9.67e-05
+  iter 10300: loss 7.288, grad_norm 16.38, lr 9.42e-05
+  iter 10400: loss 7.070, grad_norm 31.80, lr 9.17e-05
+  iter 10500: loss 6.275, grad_norm 19.64, lr 8.92e-05
+  iter 10600: loss 6.593, grad_norm 23.35, lr 8.68e-05
+  iter 10700: loss 7.008, grad_norm 24.00, lr 8.45e-05
+  iter 10800: loss 6.315, grad_norm 16.44, lr 8.21e-05
+  iter 10900: loss 7.005, grad_norm 24.19, lr 7.99e-05
+step 11000 (26.7 min): train 6.570 (nfp 3.82: ball 2.23, z 0.54, player 1.05 | mpp 2.75) | val 7.106 (nfp 4.17: ball 2.32, z 0.69, player 1.16 | mpp 2.94)
+  iter 11000: loss 6.953, grad_norm 24.12, lr 7.76e-05
+  iter 11100: loss 6.591, grad_norm 18.20, lr 7.54e-05
+  iter 11200: loss 7.113, grad_norm 30.30, lr 7.32e-05
+  iter 11300: loss 7.038, grad_norm 19.06, lr 7.11e-05
+  iter 11400: loss 6.570, grad_norm 13.64, lr 6.90e-05
+  iter 11500: loss 6.642, grad_norm 16.04, lr 6.70e-05
+  iter 11600: loss 6.074, grad_norm 23.29, lr 6.50e-05
+  iter 11700: loss 6.997, grad_norm 22.14, lr 6.31e-05
+  iter 11800: loss 6.531, grad_norm 28.42, lr 6.12e-05
+  iter 11900: loss 6.415, grad_norm 19.28, lr 5.93e-05
+step 12000 (40.1 min): train 6.620 (nfp 3.89: ball 2.24, z 0.59, player 1.05 | mpp 2.74) | val 6.909 (nfp 3.97: ball 2.22, z 0.63, player 1.11 | mpp 2.94)
+  iter 12000: loss 7.433, grad_norm 21.69, lr 5.75e-05
+  iter 12100: loss 6.855, grad_norm 14.73, lr 5.58e-05
+  iter 12200: loss 6.567, grad_norm 19.04, lr 5.41e-05
+  iter 12300: loss 6.995, grad_norm 16.74, lr 5.24e-05
+  iter 12400: loss 7.282, grad_norm 16.99, lr 5.09e-05
+  iter 12500: loss 6.710, grad_norm 27.03, lr 4.93e-05
+  iter 12600: loss 6.711, grad_norm 21.73, lr 4.78e-05
+  iter 12700: loss 6.952, grad_norm 24.90, lr 4.64e-05
+  iter 12800: loss 6.622, grad_norm 23.90, lr 4.50e-05
+  iter 12900: loss 6.856, grad_norm 20.56, lr 4.37e-05
+step 13000 (53.2 min): train 6.448 (nfp 3.74: ball 2.20, z 0.53, player 1.01 | mpp 2.71) | val 6.948 (nfp 4.02: ball 2.25, z 0.68, player 1.08 | mpp 2.93)
+  iter 13000: loss 6.507, grad_norm 19.28, lr 4.25e-05
+  iter 13100: loss 6.662, grad_norm 15.39, lr 4.13e-05
+  iter 13200: loss 6.616, grad_norm 15.05, lr 4.01e-05
+  iter 13300: loss 7.140, grad_norm 24.81, lr 3.91e-05
+  iter 13400: loss 6.870, grad_norm 23.93, lr 3.80e-05
+  iter 13500: loss 7.061, grad_norm 18.90, lr 3.71e-05
+  iter 13600: loss 6.465, grad_norm 18.94, lr 3.62e-05
+  iter 13700: loss 6.565, grad_norm 27.32, lr 3.53e-05
+  iter 13800: loss 7.152, grad_norm 21.64, lr 3.45e-05
+  iter 13900: loss 6.536, grad_norm 26.57, lr 3.38e-05
+step 14000 (65.7 min): train 6.457 (nfp 3.76: ball 2.18, z 0.58, player 1.00 | mpp 2.69) | val 6.863 (nfp 3.92: ball 2.19, z 0.65, player 1.08 | mpp 2.95)
+  iter 14000: loss 6.508, grad_norm 18.75, lr 3.32e-05
+  iter 14100: loss 6.636, grad_norm 12.20, lr 3.26e-05
+  iter 14200: loss 6.655, grad_norm 19.51, lr 3.20e-05
+  iter 14300: loss 6.719, grad_norm 24.46, lr 3.15e-05
+  iter 14400: loss 7.342, grad_norm 14.80, lr 3.11e-05
+  iter 14500: loss 6.224, grad_norm 19.95, lr 3.08e-05
+  iter 14600: loss 6.515, grad_norm 21.32, lr 3.05e-05
+  iter 14700: loss 6.686, grad_norm 14.84, lr 3.03e-05
+  iter 14800: loss 6.759, grad_norm 17.38, lr 3.01e-05
+  iter 14900: loss 6.768, grad_norm 16.85, lr 3.00e-05
+step 15000 (75.5 min): train 6.431 (nfp 3.74: ball 2.18, z 0.56, player 1.00 | mpp 2.69) | val 6.825 (nfp 3.89: ball 2.19, z 0.64, player 1.06 | mpp 2.94)
