@@ -27,6 +27,7 @@ class ModelConfig:
     n_hidden: int = 3
     blank_ids: float = 0.0
     cand_table: bool = False
+    last_step: bool = False   # add each agent's previous step to X (n_feats 5 -> 9)
 
 class TokenizerMLP(nn.Module):
     def __init__(self, config: ModelConfig):

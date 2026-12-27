@@ -136,6 +136,31 @@ def load_stage():
     return pd.read_parquet(PROCESSED_DIR / "stage.parquet")
 
 
+def last_step(X, frames_left, vocab: dict):
+    """How far each agent moved since the previous frame, in metres [N, K, 4]: dx, dy, dz, is_real.
+
+    is_real = 0 (and the step is 0) when we can't measure a true step: the agent wasn't
+    detected in both frames, or the two frames aren't consecutive.
+    """
+    import torch
+
+    s = vocab["scale"]
+    pos = X[:, :, :3] * torch.tensor([s["x"], s["y"], s["z"]])   # back to metres
+    detected = X[:, :, 3] == 0                                    # stale_in == 0
+
+    # frames_left counts down by 1 inside a segment, so prev == now + 1 means no break in between
+    prev, now = frames_left[:-1], frames_left[1:]
+    consecutive = (now >= 0) & (prev == now + 1)                  # [N-1]
+
+    is_real = detected[1:] & detected[:-1] & consecutive[:, None]  # [N-1, K]
+    moved = pos[1:] - pos[:-1]                                    # [N-1, K, 3]
+
+    step = torch.zeros(X.shape[0], X.shape[1], 4)                 # frame 0 has no previous frame, stays 0
+    step[1:, :, :3] = moved * is_real[:, :, None]
+    step[1:, :, 3] = is_real
+    return step
+
+
 def get_split(df, vocab: dict, config):
     """Turn one split of stage.parquet into frame-indexed tensors.
 
@@ -148,11 +173,14 @@ def get_split(df, vocab: dict, config):
     def col(name, dtype):
         return torch.tensor(df[name].to_numpy(), dtype=dtype).view(-1, K)
 
-    X = torch.tensor(df[vocab["feats"]].to_numpy(), dtype=torch.float32).view(-1, K, config.n_feats)
+    X = torch.tensor(df[vocab["feats"]].to_numpy(), dtype=torch.float32).view(-1, K, len(vocab["feats"]))
     y = torch.tensor(df[["y_xy", "y_z"]].to_numpy(), dtype=torch.long).view(-1, K, 2)
 
     frames_left = col("frames_left", torch.int64)[:, 0]
     starts = torch.nonzero(frames_left >= config.T).squeeze(1)  # windows that stay inside one segment
+
+    if config.last_step:
+        X = torch.cat([X, last_step(X, frames_left, vocab)], dim=-1)  # [N, K, 5] -> [N, K, 9]
 
     return {
         "X": X,
