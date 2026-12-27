@@ -131,16 +131,19 @@ def displacement_tables(vocab: dict, device=None) -> dict:
     return {"player": xy_table(bins["player"]), "ball": xy_table(bins["ball"]), "ball_z": offsets(bins["ball_z"])}
 
 
-def load_stage():
+def load_stage(splits=None):
+    """The model-ready table. splits=['train', 'val'] reads only those matches (less memory)."""
     import pandas as pd
-    return pd.read_parquet(PROCESSED_DIR / "stage.parquet")
+    filters = [("split", "in", splits)] if splits else None
+    return pd.read_parquet(PROCESSED_DIR / "stage.parquet", filters=filters)
 
 
-def last_step(X, frames_left, vocab: dict):
+def last_step(X, frames_left, player, vocab: dict):
     """How far each agent moved since the previous frame, in metres [N, K, 4]: dx, dy, dz, is_real.
 
     is_real = 0 (and the step is 0) when we can't measure a true step: the agent wasn't
-    detected in both frames, or the two frames aren't consecutive.
+    detected in both frames, the two frames aren't consecutive, or a substitution put
+    someone else in the slot (slots are sorted by player_id, so a sub can shift them).
     """
     import torch
 
@@ -152,13 +155,36 @@ def last_step(X, frames_left, vocab: dict):
     prev, now = frames_left[:-1], frames_left[1:]
     consecutive = (now >= 0) & (prev == now + 1)                  # [N-1]
 
-    is_real = detected[1:] & detected[:-1] & consecutive[:, None]  # [N-1, K]
+    same_agent = player[1:] == player[:-1]                        # [N-1, K]
+
+    is_real = detected[1:] & detected[:-1] & consecutive[:, None] & same_agent  # [N-1, K]
     moved = pos[1:] - pos[:-1]                                    # [N-1, K, 3]
 
     step = torch.zeros(X.shape[0], X.shape[1], 4)                 # frame 0 has no previous frame, stays 0
     step[1:, :, :3] = moved * is_real[:, :, None]
     step[1:, :, 3] = is_real
     return step
+
+
+def match_players(df):
+    """Who played in each match: the list FootyDex picks from when it guesses a hidden player.
+
+    match [N]: which match each frame belongs to (0, 1, 2, ...)
+    cands [n_matches, C]: the pidx of everyone who played in that match, starters and subs.
+    Matches with fewer players than the longest list are padded with 0 (= unknown player).
+    """
+    import torch
+
+    K = int(df["slot"].max()) + 1
+    match_ids = df["match_id"].drop_duplicates().tolist()
+
+    players = df[(df["team_idx"] != 0) & (df["pidx"] != 0)]
+    lists = players.groupby("match_id")["pidx"].unique()
+    lists = [torch.tensor(sorted(lists.get(m, []))) for m in match_ids]
+    cands = torch.nn.utils.rnn.pad_sequence(lists, batch_first=True, padding_value=0).long()
+
+    match_of_frame = df["match_id"].iloc[::K].map({m: i for i, m in enumerate(match_ids)})
+    return torch.tensor(match_of_frame.to_numpy(), dtype=torch.long), cands
 
 
 def get_split(df, vocab: dict, config):
@@ -179,16 +205,21 @@ def get_split(df, vocab: dict, config):
     frames_left = col("frames_left", torch.int64)[:, 0]
     starts = torch.nonzero(frames_left >= config.T).squeeze(1)  # windows that stay inside one segment
 
+    player = col("pidx", torch.long)
+    match, cands = match_players(df)
+
     if config.last_step:
-        X = torch.cat([X, last_step(X, frames_left, vocab)], dim=-1)  # [N, K, 5] -> [N, K, 9]
+        X = torch.cat([X, last_step(X, frames_left, player, vocab)], dim=-1)  # [N, K, 5] -> [N, K, 9]
 
     return {
         "X": X,
         "y": y,
-        "player": col("pidx", torch.long),
+        "player": player,
         "team": col("team_idx", torch.long),
         "role": col("role_idx", torch.long),
         "starts": starts,
+        "match": match,
+        "cands": cands,
     }
 
 
@@ -200,7 +231,9 @@ def get_batch(mconfig, tconfig, data: dict):
     b = starts[torch.randint(len(starts), (tconfig.B,), device=starts.device)]
     bx = b[:, None] + torch.arange(mconfig.T, device=starts.device)  # [B, T] frame indices
 
-    return {k: data[k][bx] for k in ("X", "y", "player", "team", "role")}
+    batch = {k: data[k][bx] for k in ("X", "y", "player", "team", "role")}
+    batch["cands"] = data["cands"][data["match"][b]]  # [B, C] who played in each window's match
+    return batch
 
 
 if __name__ == "__main__":

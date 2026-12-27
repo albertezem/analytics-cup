@@ -262,7 +262,7 @@ class FootyVec(nn.Module):
         if config.cand_table:
             self.cand_embs = nn.Embedding(config.n_player, config.emb_player)
 
-    def forward(self, data, mask=True):
+    def forward(self, data, mask=False):   # hiding is a training exercise: ask for it
         assert (data['team'][:, :, 0] == 0).all() and (data['team'][:, :, 1:] != 0).all()
         assert (data['team'][:, :, 1:12] == 1).all() and (data['team'][:, :, 12:] == 2).all()
 
@@ -318,3 +318,113 @@ class FootyVec(nn.Module):
                 'ball_z': (ball_z_logits, bzloss),
                 'mpp': (scores, mpploss)}
 
+
+class DexTokenizerMLP(nn.Module):
+    """One token per agent per frame: state + last step (n_feats), team, player ID. No role."""
+    def __init__(self, config: ModelConfig):
+        super().__init__()
+        input_size = config.emb_team + config.emb_player + config.n_feats
+
+        self.player_embs = nn.Embedding(config.n_player, config.emb_player)
+        self.team_embs = nn.Embedding(config.n_team, config.emb_team)
+
+        self.mlp = nn.Sequential(
+            nn.Linear(input_size, config.layer_size),
+            nn.ReLU(),
+            nn.Linear(config.layer_size, config.layer_size),
+            nn.ReLU(),
+            nn.Linear(config.layer_size, config.emb_size)
+        )
+
+    def forward(self, data, hidden):
+        # hidden [B]: True = every player in this window becomes 0 (unknown). The ball (slot 0) stays.
+        ball, players = data['player'][:, :, :1], data['player'][:, :, 1:]
+        players = players.masked_fill(hidden[:, None, None], 0)
+        player = torch.cat([ball, players], dim=-1)
+
+        X = torch.cat([self.team_embs(data['team']), self.player_embs(player), data['X']], dim=-1)
+        return self.mlp(X)
+
+class FootyDex(nn.Module):
+    """FootyVec with three changes: no role input, each agent's last step as input, and a new
+    player-guessing task: hide all 22 IDs in a window, then pick each player from everyone
+    who played in that match.
+    """
+    def __init__(self, config: ModelConfig):
+        super().__init__()
+        self.config = config
+        self.tokenizer = DexTokenizerMLP(config)
+        self.model = nn.Sequential(
+            *[Block(config) for _ in range(config.n_layer)],
+            nn.LayerNorm(config.emb_size)
+        )
+        self.ball_xy_head = nn.Linear(config.emb_size, config.n_xy_ball)
+        self.ball_z_head = nn.Linear(config.emb_size, config.n_z_ball)
+        self.player_head = nn.Linear(config.emb_size, config.n_xy_player)
+        self.mpp_head = nn.Linear(config.emb_size, config.emb_player)
+
+        with torch.no_grad():
+            for head in (self.ball_xy_head, self.ball_z_head, self.player_head):
+                head.weight.mul_(0.1)
+                head.bias.zero_()
+
+    def encode(self, data, hidden):
+        return self.model(self.tokenizer(data, hidden))     # [B, T, K, C]
+
+    def compare(self, X, pids):
+        """How well each player in the last frame matches each candidate: [B, 22, n_candidates].
+
+        The last frame has attended to the whole window. Its 'who am I' query is compared with
+        the candidates' ID vectors by cosine similarity (* 10, so softmax can be confident).
+        """
+        q = F.normalize(self.mpp_head(X[:, -1, 1:]), dim=-1)            # [B, 22, emb_player]
+        cand = F.normalize(self.tokenizer.player_embs(pids), dim=-1)    # [B, C, emb_player]
+        return q @ cand.transpose(-1, -2) * 10
+
+    def who_to_guess(self, data):
+        """True player of each slot in the last frame [B, 22], and whether it's fair to ask."""
+        pid = data['player'][:, -1, 1:]
+        detected = data['X'][:, :, 1:, 3] == 0                          # stale_in == 0
+        same_player = data['player'][:, :, 1:] == pid[:, None]          # a sub can take over a slot
+        seen = (detected & same_player).any(dim=1)                      # seen at least once in the window
+        return pid, seen & (pid != 0)
+
+    def mpp(self, X, data, hidden):
+        cands = data['cands']                                           # [B, C], 0 = padding
+        scores = self.compare(X, cands).masked_fill(cands[:, None] == 0, float('-inf'))
+
+        pid, fair = self.who_to_guess(data)
+        targets = (cands[:, None] == pid[:, :, None]).int().argmax(-1)  # where the true player is in the list
+        targets = targets.masked_fill(~(fair & hidden[:, None]), -100)  # -100 = not scored
+
+        if (targets == -100).all():
+            return scores, None
+        return scores, F.cross_entropy(scores.flatten(0, 1), targets.flatten())
+
+    def forward(self, data, hide_frac=0.0):
+        """hide_frac: the chance that a window has all its player IDs hidden (0 = never)."""
+        assert (data['team'][:, :, 0] == 0).all() and (data['team'][:, :, 1:] != 0).all()
+
+        B = data['X'].shape[0]
+        hidden = torch.rand(B, device=data['X'].device) < hide_frac     # [B], whole windows
+        X = self.encode(data, hidden)
+
+        player_logits = self.player_head(X[:, :, 1:])
+        ball_xy_logits = self.ball_xy_head(X[:, :, 0])
+        ball_z_logits = self.ball_z_head(X[:, :, 0])
+
+        ploss, bxyloss, bzloss, scores, mpploss = None, None, None, None, None
+
+        if 'y' in data:
+            y = data['y']
+            ploss = F.cross_entropy(player_logits.flatten(0, 2), y[:, :, 1:, 0].flatten())
+            bxyloss = F.cross_entropy(ball_xy_logits.flatten(0, 1), y[:, :, 0, 0].flatten())
+            bzloss = F.cross_entropy(ball_z_logits.flatten(0, 1), y[:, :, 0, 1].flatten())
+
+        if hidden.any():
+            scores, mpploss = self.mpp(X, data, hidden)
+
+        return {'player': (player_logits, ploss),
+                'ball_xy': (ball_xy_logits, bxyloss),
+                'ball_z': (ball_z_logits, bzloss),
+                'mpp': (scores, mpploss)}

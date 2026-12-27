@@ -1,12 +1,13 @@
 import torch
 from pathlib import Path
-from analytics_cup.model import ModelConfig, Baller2Vec, FootyVec
+from analytics_cup.model import ModelConfig, Baller2Vec, FootyVec, FootyDex
 from analytics_cup.data import displacement_tables
 
 ROOT = Path(__file__).resolve().parents[2]
 device = 'mps' if torch.backends.mps.is_available() else 'cpu'
 
 models = {
+    'footydex': (FootyDex, ROOT / 'checkpoints' / 'run5' / 'best.pt'),
     'footyvec': (FootyVec, ROOT / 'weights' / 'footyvec_run3e.pt'),
     'baller2vec': (Baller2Vec, ROOT / 'checkpoints' / 'best.pt'),
 }
@@ -53,11 +54,14 @@ def step(X_last, disp, vocab):
     X_next[:, :, 2] = X_last[:, :, 2] + disp[:, :, 2] / s["z"]
     X_next[:, :, 3] = 0.0
     X_next[:, :, 4] = 1.0
+    if X_last.shape[-1] == 9:           # models with last_step: the move we just predicted is the new last step
+        X_next[:, :, 5:8] = disp        # already in metres
+        X_next[:, :, 8] = 1.0           # is_real
     return X_next
 
 @torch.no_grad()
 def generate(model, window, vocab, n_steps, greedy=False, top_p=None):
-    """Roll the model forward n_steps frames from a real window -> generated frames [B, n_steps, K, 5]."""
+    """Roll the model forward n_steps frames from a real window -> generated frames [B, n_steps, K, n_feats]."""
 
     model.eval()
     T = model.config.T
