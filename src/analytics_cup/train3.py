@@ -1,18 +1,32 @@
-"""Train FootyDex from scratch.
+"""Train FootyDex or continue Run 7 from its saved optimizer state.
 
-    uv run python -m analytics_cup.train3
+    uv run python -m analytics_cup.train3 --resume-until 300000
 
-Stopping and running it again continues from checkpoints/run7/last.pt.
+The stop step is independent of the original 100k learning-rate schedule.
 """
 
+import argparse
+import hashlib
+import json
 import math
+import shutil
 import time
-import torch
 from dataclasses import dataclass
 from pathlib import Path
+
+import torch
+
+from analytics_cup.data import (
+    PROCESSED_DIR,
+    get_batch,
+    get_split,
+    load_stage,
+    load_vocab,
+    swap_sides,
+)
 from analytics_cup.model import FootyDex, ModelConfig
-from analytics_cup.data import get_batch, get_split, load_stage, load_vocab, swap_sides
 from analytics_cup.train2 import fmt, get_lr, make_optimizer, save_checkpoint
+
 
 #-----------
 def pick_device():
@@ -91,14 +105,44 @@ def train_step(model, optimizer, batch, tconfig):
     return loss.item(), grad_norm.item()
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--resume-until', type=int, metavar='STEP',
+                        help='Continue Run 7 to this absolute step in checkpoints/run7-resumed')
+    args = parser.parse_args()
     tconfig = TrainConfig()
     device = tconfig.device
-    vocab = load_vocab()
+    stop_step = tconfig.max_iters
+    if args.resume_until is not None:
+        stop_step = args.resume_until
+        tconfig.out_dir = 'checkpoints/run7-resumed'
 
     last_path = Path(tconfig.out_dir) / 'last.pt'
     best_path = Path(tconfig.out_dir) / 'best.pt'
 
-    ckpt = torch.load(last_path, map_location=device) if tconfig.resume and last_path.exists() else None
+    source = last_path
+    if args.resume_until is not None and not source.exists():
+        source = Path('checkpoints/run7/last.pt')
+        if not source.exists():
+            parser.error(f'Missing {source}. Check out the Run 7 branch before resuming.')
+    ckpt = torch.load(source, map_location='cpu', weights_only=True) if tconfig.resume and source.exists() else None
+    if ckpt and ckpt['step'] >= stop_step:
+        parser.error(f"Checkpoint at step {ckpt['step']}. Use --resume-until with a higher step.")
+
+    if args.resume_until is not None:
+        if not all((PROCESSED_DIR / name).exists() for name in ('stage.parquet', 'vocab.json')):
+            from analytics_cup.prepare import prepare
+            prepare()
+        vocab = load_vocab()
+        # A different player ordering would silently associate IDs with the wrong embeddings.
+        fingerprint = hashlib.sha256(json.dumps(vocab, sort_keys=True).encode()).hexdigest()
+        if fingerprint != 'e37a2b01d20288ef7f37bfafe8131a9ec458bafdba757bd966c651f1e8e4c4df':
+            parser.error('Run 7 vocabulary mismatch. Rebuild with uv run python -m analytics_cup.prepare.')
+        if source != last_path:
+            last_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source.with_name('best.pt'), best_path)
+            shutil.copyfile(source, last_path)
+    else:
+        vocab = load_vocab()
     mconfig = ModelConfig(**ckpt['model_config']) if ckpt else new_config(vocab)
 
     torch.manual_seed(tconfig.seed)
@@ -122,8 +166,8 @@ if __name__ == '__main__':
     print(f'{sum(p.numel() for p in model.parameters()):,} parameters on {device}', flush=True)
 
     t0 = time.time()
-    for step in range(start_step, tconfig.max_iters + 1):       # the extra step is only the final eval
-        if step % tconfig.eval_interval == 0 or step == tconfig.max_iters:
+    for step in range(start_step, stop_step + 1):       # the extra step is only the final eval
+        if step % tconfig.eval_interval == 0 or step == stop_step:
             losses = estimate_loss(model, splits, mconfig, tconfig)
             minutes = (time.time() - t0) / 60
             print(f"step {step} ({minutes:.1f} min): train {fmt(losses['train'])} | val {fmt(losses['val'])}", flush=True)
@@ -132,10 +176,10 @@ if __name__ == '__main__':
                 save_checkpoint(best_path, model, optimizer, mconfig, tconfig, step, best_val)
             save_checkpoint(Path(tconfig.out_dir) / f'step{step}.pt', model, optimizer, mconfig, tconfig, step, best_val)
 
-        if step % tconfig.save_interval == 0 or step == tconfig.max_iters:
+        if step % tconfig.save_interval == 0 or step == stop_step:
             save_checkpoint(last_path, model, optimizer, mconfig, tconfig, step, best_val)
 
-        if step == tconfig.max_iters:
+        if step == stop_step:
             break
 
         lr = get_lr(step, tconfig)
