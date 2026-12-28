@@ -368,61 +368,64 @@ class FootyDex(nn.Module):
                 head.weight.mul_(0.1)
                 head.bias.zero_()
 
-    def encode(self, data, hidden):
-        return self.model(self.tokenizer(data, hidden))     # [B, T, K, C]
-
-    def compare(self, X, pids):
-        """How well each player in the last frame matches each candidate: [B, 22, n_candidates].
-
-        The last frame has attended to the whole window. Its 'who am I' query is compared with
-        the candidates' ID vectors by cosine similarity (* 10, so softmax can be confident).
-        """
-        q = F.normalize(self.mpp_head(X[:, -1, 1:]), dim=-1)            # [B, 22, emb_player]
-        cand = F.normalize(self.tokenizer.player_embs(pids), dim=-1)    # [B, C, emb_player]
-        return q @ cand.transpose(-1, -2) * 10
-
-    def who_to_guess(self, data):
-        """True player of each slot in the last frame [B, 22], and whether it's fair to ask."""
-        pid = data['player'][:, -1, 1:]
-        detected = data['X'][:, :, 1:, 3] == 0                          # stale_in == 0
-        same_player = data['player'][:, :, 1:] == pid[:, None]          # a sub can take over a slot
-        seen = (detected & same_player).any(dim=1)                      # seen at least once in the window
-        return pid, seen & (pid != 0)
-
-    def mpp(self, X, data, hidden):
-        cands = data['cands']                                           # [B, C], 0 = padding
-        scores = self.compare(X, cands).masked_fill(cands[:, None] == 0, float('-inf'))
-
-        pid, fair = self.who_to_guess(data)
-        targets = (cands[:, None] == pid[:, :, None]).int().argmax(-1)  # where the true player is in the list
-        targets = targets.masked_fill(~(fair & hidden[:, None]), -100)  # -100 = not scored
-
-        if (targets == -100).all():
-            return scores, None
-        return scores, F.cross_entropy(scores.flatten(0, 1), targets.flatten())
-
     def forward(self, data, hide_frac=0.0):
-        """hide_frac: the chance that a window has all its player IDs hidden (0 = never)."""
+        """Run movement prediction on every window and player identification on masked windows."""
         assert (data['team'][:, :, 0] == 0).all() and (data['team'][:, :, 1:] != 0).all()
 
+        # Sample once per window. The tokenizer replaces all 22 player IDs with 0
+        # across all frames in a hidden window. The original IDs stay in data for supervision.
         B = data['X'].shape[0]
-        hidden = torch.rand(B, device=data['X'].device) < hide_frac     # [B], whole windows
-        X = self.encode(data, hidden)
+        hidden = torch.rand(B, device=data['X'].device) < hide_frac
+        tokens = self.tokenizer(data, hidden)
+        X = self.model(tokens)  # [B, T, 23, emb_size], slot 0 is the ball
 
+        # NFP: predict the next displacement at every frame, even when IDs are hidden.
         player_logits = self.player_head(X[:, :, 1:])
         ball_xy_logits = self.ball_xy_head(X[:, :, 0])
         ball_z_logits = self.ball_z_head(X[:, :, 0])
 
-        ploss, bxyloss, bzloss, scores, mpploss = None, None, None, None, None
-
+        ploss = bxyloss = bzloss = None
         if 'y' in data:
             y = data['y']
             ploss = F.cross_entropy(player_logits.flatten(0, 2), y[:, :, 1:, 0].flatten())
             bxyloss = F.cross_entropy(ball_xy_logits.flatten(0, 1), y[:, :, 0, 0].flatten())
             bzloss = F.cross_entropy(ball_z_logits.flatten(0, 1), y[:, :, 0, 1].flatten())
 
+        # MPP: identify each player in the final frame from the match roster.
+        scores = mpploss = None
         if hidden.any():
-            scores, mpploss = self.mpp(X, data, hidden)
+            # 1. Each final-frame player token summarizes its history and surroundings.
+            players = X[:, -1, 1:]                          # [B, 22, emb_size]
+            queries = self.mpp_head(players)                # [B, 22, emb_player]
+
+            # 2. Look up the roster using the SAME embedding table as the tokenizer.
+            # C includes substitutes and may include padding to align different matches.
+            cands = data['cands']                           # [B, C]
+            candidates = self.tokenizer.player_embs(cands)  # [B, C, emb_player]
+
+            # 3. Each player gets one logit per candidate. Normalized dot products
+            # are cosine similarities. Scaling by 10 sharpens the softmax.
+            queries = F.normalize(queries, dim=-1)
+            candidates = F.normalize(candidates, dim=-1)
+            scores = queries @ candidates.transpose(1, 2) * 10  # [B, 22, C]
+            scores = scores.masked_fill(cands[:, None, :] == 0, float('-inf'))
+
+            # 4. The class is a roster COLUMN. For [8, 35, 17, 0], ID 17 targets column 2.
+            player_ids = data['player'][:, :, 1:]           # [B, T, 22]
+            true_ids = player_ids[:, -1]                    # [B, 22]
+            matches = true_ids[:, :, None] == cands[:, None, :]
+            targets = matches.int().argmax(dim=-1)          # [B, 22]
+
+            # 5. A substitute can inherit a slot. Count detections only for its final occupant.
+            detected = data['X'][:, :, 1:, 3] == 0          # stale_in == 0
+            same_player = player_ids == true_ids[:, None, :]
+            seen = (detected & same_player).any(dim=1)
+            eligible = hidden[:, None] & (true_ids != 0) & seen
+            targets = targets.masked_fill(~eligible, -100)
+
+            # One classification per eligible player. Avoid an empty mean when none qualify.
+            if eligible.any():
+                mpploss = F.cross_entropy(scores.flatten(0, 1), targets.flatten(), ignore_index=-100)
 
         return {'player': (player_logits, ploss),
                 'ball_xy': (ball_xy_logits, bxyloss),

@@ -121,13 +121,15 @@ def player_guessing(model, val, df, vocab, device, n_windows=2048):
         cands = val['cands'][match]                                    # [B, C]
         on_device = {k: v.to(device) for k, v in w.items()}
 
-        X = model.encode(on_device, torch.ones(len(b), dtype=torch.bool, device=device))
-        model_scores = model.compare(X, league.expand(len(b), -1).to(device)).cpu()      # [B, 22, league]
-        pid, fair = [t.cpu() for t in model.who_to_guess(on_device)]
+        # Score the whole league once, then restrict the candidate set below.
+        on_device['cands'] = league.expand(len(b), -1).to(device)
+        model_scores = model(on_device, hide_frac=1.0)['mpp'][0].cpu()
+        pid = w['player'][:, -1, 1:]
 
         # baseline: the player's average spot in this window -> whose average spot is nearest
         spot = spot_in_team(w['X'], w['team'], vocab)                    # [B, T, 22, 2]
         seen = ((w['X'][:, :, 1:, 3] == 0) & (w['player'][:, :, 1:] == pid[:, None]))[..., None]
+        fair = seen.squeeze(-1).any(dim=1) & (pid != 0)
         where = (spot * seen).sum(dim=1) / seen.sum(dim=1).clamp(min=1)                   # [B, 22, 2]
         base_scores = -(where[:, :, None] - avg[league]).norm(dim=-1)                       # [B, 22, league]
 
