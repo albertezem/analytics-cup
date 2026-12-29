@@ -29,6 +29,19 @@ from analytics_cup.train2 import fmt, get_lr, make_optimizer, save_checkpoint
 
 
 #-----------
+def run7_vocab():
+    """Prepare missing data and check player ordering against the released weights."""
+    if not all((PROCESSED_DIR / name).exists() for name in ('stage.parquet', 'vocab.json')):
+        from analytics_cup.prepare import prepare
+        prepare()
+    vocab = load_vocab()
+    # A different player ordering would silently associate IDs with the wrong embeddings.
+    fingerprint = hashlib.sha256(json.dumps(vocab, sort_keys=True).encode()).hexdigest()
+    if fingerprint != 'e37a2b01d20288ef7f37bfafe8131a9ec458bafdba757bd966c651f1e8e4c4df':
+        raise ValueError('Run 7 vocabulary mismatch. Rebuild with uv run python -m analytics_cup.prepare.')
+    return vocab
+
+
 def pick_device():
     if torch.cuda.is_available():
         return 'cuda'
@@ -129,14 +142,7 @@ if __name__ == '__main__':
         parser.error(f"Checkpoint at step {ckpt['step']}. Use --resume-until with a higher step.")
 
     if args.resume_until is not None:
-        if not all((PROCESSED_DIR / name).exists() for name in ('stage.parquet', 'vocab.json')):
-            from analytics_cup.prepare import prepare
-            prepare()
-        vocab = load_vocab()
-        # A different player ordering would silently associate IDs with the wrong embeddings.
-        fingerprint = hashlib.sha256(json.dumps(vocab, sort_keys=True).encode()).hexdigest()
-        if fingerprint != 'e37a2b01d20288ef7f37bfafe8131a9ec458bafdba757bd966c651f1e8e4c4df':
-            parser.error('Run 7 vocabulary mismatch. Rebuild with uv run python -m analytics_cup.prepare.')
+        vocab = run7_vocab()
         if source != last_path:
             last_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source.with_name('best.pt'), best_path)

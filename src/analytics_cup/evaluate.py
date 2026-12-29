@@ -14,7 +14,7 @@ import argparse
 import torch
 from analytics_cup.data import get_split, load_stage, load_vocab
 from analytics_cup.sample import generate, load, to_metres
-from analytics_cup.train3 import pick_device
+from analytics_cup.train3 import pick_device, run7_vocab
 
 GROUPS = {
     'GK': 'GK',
@@ -178,13 +178,14 @@ def player_guessing(model, val, df, vocab, device, n_windows=2048):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('model', choices=['footydex', 'footyvec'])
+    parser.add_argument('--checkpoint', help='Override the default model checkpoint path')
     parser.add_argument('--clips', type=int, default=1024)
     parser.add_argument('--windows', type=int, default=2048)
     args = parser.parse_args()
 
     device = pick_device()
-    vocab = load_vocab()
-    model = load(args.model, device)
+    vocab = run7_vocab() if args.model == 'footydex' else load_vocab()
+    model = load(args.model, device, args.checkpoint)
     df = load_stage(['train', 'val'] if args.model == 'footydex' else ['val'])
     val_df = df[df['split'] == 'val']
     val = get_split(val_df, vocab, model.config)

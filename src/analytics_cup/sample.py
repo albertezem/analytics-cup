@@ -92,9 +92,9 @@ def to_metres(X, vocab):
     s = vocab["scale"]
     return X[..., :3] * torch.tensor([s["x"], s["y"], s["z"]], device=X.device)
 
-def load(model_name, device):
+def load(model_name, device, checkpoint=None):
     model_class, ckpt_path = models[model_name]
-    ckpt = torch.load(ckpt_path, map_location=device)
+    ckpt = torch.load(checkpoint or ckpt_path, map_location='cpu', weights_only=True)
     model = model_class(ModelConfig(**ckpt['model_config']))
     model.load_state_dict(ckpt['model'])
     model.to(device)

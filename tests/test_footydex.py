@@ -34,3 +34,17 @@ def test_mpp_roster_columns_and_ignored_slots():
 
     batch['X'][..., 3] = 1
     assert model(batch, hide_frac=1)['mpp'][1] is None
+
+
+def test_run7_released_checkpoints():
+    from analytics_cup.run7_losses import CHECKPOINTS
+    from analytics_cup.sample import load
+
+    for step, path in CHECKPOINTS.items():
+        checkpoint = torch.load(path, weights_only=True, map_location="cpu")
+        assert checkpoint["step"] == step
+        if path.name == "last.pt":
+            assert checkpoint["optimizer"]["state"]
+        model = load("footydex", "cpu", path)
+        assert not model.training
+        assert (model.config.T, model.config.K) == (20, 23)
